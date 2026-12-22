@@ -116,8 +116,10 @@ describe("run of show, volunteer link", () => {
     expect((await call("/public/run/short")).status).toBe(404);
     expect((await call(`/public/run/${"a".repeat(32)}`)).status).toBe(404);
     const ip = "10.250.1.1";
+    // The limit counts per minute window. On a slow runner 125 calls can straddle a window edge and the count starts again (CI, 22 Dec 2026),
+    // so keep calling until the limit answers, at most enough calls for two full windows.
     let last = 0;
-    for (let i = 0; i < 125; i++) last = (await call(`/public/run/${"b".repeat(32)}`, { ip })).status;
+    for (let i = 0; i < 250 && last !== 429; i++) last = (await call(`/public/run/${"b".repeat(32)}`, { ip })).status;
     expect(last).toBe(429);
   });
 
