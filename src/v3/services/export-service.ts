@@ -51,10 +51,14 @@ export async function loadV3Export(db: D1Database, userId: string): Promise<V3Ex
     has("v3_journal_entries") ? journal.listEntries(db, userId, JOURNAL.MAX_ENTRIES) : empty<journal.JournalRow>(),
     has("v3_badge_state") ? badges.stateRows(db, userId) : empty<badges.BadgeStateRow>(),
   ]);
+  const [alerts, lftMatch] = await Promise.all([
+    has("alert_rules") && has("alert_subscriptions") && has("alert_sent_items") ? repo.alertExport(db, userId) : Promise.resolve(undefined),
+    has("lft_listing_prefs") && has("lft_application_contacts") && has("lft_blocks") ? repo.lftMatchExport(db, userId) : Promise.resolve(undefined),
+  ]);
   const [ratingsWritten, ratingsReceived] = ratingsOk
     ? await Promise.all([repo.ratingsWrittenRows(db, userId), repo.ratingsReceivedRows(db, userId)])
     : [[] as repo.RatingWrittenRow[], [] as repo.RatingReceivedRow[]];
-  return { account, profile, games, listings, sent, disputes, evidence, captains, feedback, teamPages, playerHidden, teamHidden, slots, scrimRequests, blocks, schedules, waitlistEntries, notices, ratingsWritten, ratingsReceived, pageDetails, journal: journalRows, badges: badgeRows };
+  return { account, profile, games, listings, sent, disputes, evidence, captains, feedback, teamPages, playerHidden, teamHidden, slots, scrimRequests, blocks, schedules, waitlistEntries, notices, ratingsWritten, ratingsReceived, pageDetails, journal: journalRows, badges: badgeRows, alerts, lftMatch };
 }
 
 export { buildV3Export, MAX_TRUNCATION_LEVEL, type TruncationLevel, type V3ExportInput };

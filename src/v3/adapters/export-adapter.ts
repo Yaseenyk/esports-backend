@@ -1,5 +1,5 @@
 /** v3 rows to the "Download my data" JSON. Builds payloads only: no SQL, repositories as type imports. Never emits other people's ids, hashes, tokens or bytes. */
-import type { AccountV3Row, CaptainRow, DisputeRow, EvidenceMetaRow, GameRow, ListingRow, ProfileRow, RatingReceivedRow, RatingWrittenRow, SentApplicationRow, TeamPageSettingRow } from "../repositories/export-repo";
+import type { AccountV3Row, AlertRuleExportRow, AlertSubExportRow, AppContactsExportRow, CaptainRow, DisputeRow, EvidenceMetaRow, GameRow, ListingPrefsExportRow, ListingRow, ProfileRow, RatingReceivedRow, RatingWrittenRow, SentApplicationRow, TeamPageSettingRow } from "../repositories/export-repo";
 import type { RequestExportRow, SlotExportRow } from "../repositories/scrim-repo";
 import type { FeedbackExportRow } from "../repositories/feedback-repo";
 import type { JournalRow } from "../repositories/journal-repo";
@@ -40,7 +40,18 @@ export interface V3ExportInput {
   pageDetails?: { team_name: string | null; links: string; achievements: string; hidden_fields: string; card_token_at: number | null; updated_at: number } | null;
   // builder C (migration 0091): the private match journal and badge show/hide choices
   journal?: JournalRow[]; badges?: BadgeStateRow[];
+  // builder B (migration 0090), added 22 Dec 2026: tournament alerts and team-finder matching
+  alerts?: { sub: AlertSubExportRow | null; rules: AlertRuleExportRow[]; sent: number };
+  lftMatch?: { prefs: ListingPrefsExportRow[]; appContacts: AppContactsExportRow[]; blocks: { label: string; created_at: number }[] };
 }
+const contactsOf = (raw: string | null): Record<string, string> => {
+  try {
+    const v: unknown = JSON.parse(raw ?? "{}");
+    return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([, x]) => typeof x === "string").slice(0, 10)) as Record<string, string> : {};
+  } catch {
+    return {};
+  }
+};
 /** 0 = everything; 1 = feedback reduced to a count; 2 = also LFT listings, sent applications, ratings received and journal entries; 3 = also raised disputes (all reduced to counts). */
 export type TruncationLevel = 0 | 1 | 2 | 3;
 export const MAX_TRUNCATION_LEVEL: TruncationLevel = 3;
@@ -62,6 +73,16 @@ export function buildV3Export(i: V3ExportInput, level: TruncationLevel = 0) {
       applicationsReceivedTotal: i.listings.reduce((n, l) => n + l.received, 0),
       sentApplicationCount: i.sent.length,
       sentApplications: level >= 2 ? [] : i.sent.map((a) => ({ listingId: a.listing_id, message: a.message, status: a.status, createdAt: toIso(a.created_at), respondedAt: toIso(a.responded_at) })),
+      matching: {
+        listingPreferences: (i.lftMatch?.prefs ?? []).map((p) => ({ listingId: p.listing_id, languages: strings(p.languages), playHours: strings(p.play_hours), contactsGiven: contactsOf(p.contacts) })),
+        contactsOnYourRequests: (i.lftMatch?.appContacts ?? []).map((c) => ({ applicationId: c.application_id, listingId: c.listing_id, contactsGiven: contactsOf(c.contacts) })),
+        blocksMade: (i.lftMatch?.blocks ?? []).map((b) => ({ label: b.label, createdAt: toIso(b.created_at) })),
+      },
+    },
+    alerts: {
+      subscription: i.alerts?.sub ? { status: i.alerts.sub.status, confirmedAt: toIso(i.alerts.sub.confirmed_at), createdAt: toIso(i.alerts.sub.created_at), lastDigestDay: i.alerts.sub.last_digest_day } : null,
+      rules: (i.alerts?.rules ?? []).map((r) => ({ game: r.game, place: r.place, kind: r.kind, createdAt: toIso(r.created_at) })),
+      itemsEmailedCount: i.alerts?.sent ?? 0,
     },
     disputes: {
       raisedCount: i.disputes.length,

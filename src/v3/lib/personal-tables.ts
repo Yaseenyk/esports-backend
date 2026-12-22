@@ -51,5 +51,13 @@ export const V3_PERSONAL_TABLES: Record<string, { deletion: DeletionMode; export
   // Builder C (migration 0091): the private match journal and the badge show/hide choices (+ the server's record of a scrim badge)
   v3_journal_entries: { deletion: "cascade", export: "included" },
   v3_badge_state: { deletion: "cascade", export: "included" },
+  // builder B (migration 0090), listed 22 Dec 2026. Squad plans are left out: they have no account link (a share link and names only).
+  alert_subscriptions: { deletion: "cascade", export: "included", why: "status and dates only; the confirm and unsubscribe hashes are never exported" },
+  alert_rules: { deletion: "cascade", export: "included" },
+  alert_sent_items: { deletion: "cascade", export: "metadata", why: "only how many items were emailed" },
+  lft_listing_prefs: { deletion: "cascade", export: "included", why: "goes with the user's own listing" },
+  lft_application_contacts: { deletion: "cascade", export: "included", why: "only contacts the user shared on their own requests" },
+  lft_blocks: { deletion: "cascade", export: "included", why: "only blocks the user made, by the label shown at block time" },
+  lft_application_reports: { deletion: "cascade", export: "none", why: "moderation reports on requests to the user's listing; the reporter is a one-way hash and they go with the listing" },
 };
 export const V3_TABLE_NAMES = Object.keys(V3_PERSONAL_TABLES);

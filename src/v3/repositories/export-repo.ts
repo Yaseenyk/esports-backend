@@ -86,3 +86,25 @@ export interface RatingReceivedRow { id: string; org_id: string; org_name: strin
 export async function ratingsReceivedRows(db: D1Database, userId: string): Promise<RatingReceivedRow[]> {
   return (await db.prepare("SELECT r.id AS id, o.id AS org_id, o.name AS org_name, r.event_id AS event_id, e.name AS event_name, r.display_name AS display_name, r.stars AS stars, r.on_time AS on_time, r.fair_play AS fair_play, r.communication AS communication, r.review AS review, CASE WHEN r.reply_hidden_at IS NULL THEN r.reply ELSE NULL END AS reply, r.reply_at AS reply_at, CASE WHEN r.reply_hidden_at IS NULL THEN 0 ELSE 1 END AS reply_hidden, r.created_at AS created_at FROM org_members m JOIN organisations o ON o.id = m.org_id JOIN organiser_ratings r ON r.organiser_key = 'org:' || o.id LEFT JOIN events e ON e.id = r.event_id WHERE m.user_id = ?1 AND m.role = 'admin' AND r.hidden_at IS NULL ORDER BY r.created_at DESC, r.id LIMIT 2000").bind(userId).all<RatingReceivedRow>()).results;
 }
+
+// ---- builder B (migration 0090): tournament alerts and team-finder matching. Added to the export on 22 Dec 2026. ----
+export interface AlertSubExportRow { status: string; confirmed_at: number | null; created_at: number; last_digest_day: string | null }
+export interface AlertRuleExportRow { game: string; place: string; kind: string; created_at: number }
+export async function alertExport(db: D1Database, userId: string): Promise<{ sub: AlertSubExportRow | null; rules: AlertRuleExportRow[]; sent: number }> {
+  const [sub, rules, sent] = await Promise.all([
+    db.prepare("SELECT status, confirmed_at, created_at, last_digest_day FROM alert_subscriptions WHERE user_id = ?1").bind(userId).first<AlertSubExportRow>(),
+    db.prepare("SELECT game, place, kind, created_at FROM alert_rules WHERE user_id = ?1 ORDER BY created_at LIMIT 20").bind(userId).all<AlertRuleExportRow>(),
+    db.prepare("SELECT COUNT(*) AS n FROM alert_sent_items WHERE user_id = ?1").bind(userId).first<{ n: number }>(),
+  ]);
+  return { sub: sub ?? null, rules: rules.results, sent: sent?.n ?? 0 };
+}
+export interface ListingPrefsExportRow { listing_id: string; languages: string; play_hours: string; contacts: string }
+export interface AppContactsExportRow { application_id: string; listing_id: string; contacts: string }
+export async function lftMatchExport(db: D1Database, userId: string): Promise<{ prefs: ListingPrefsExportRow[]; appContacts: AppContactsExportRow[]; blocks: { label: string; created_at: number }[] }> {
+  const [prefs, appContacts, blocks] = await Promise.all([
+    db.prepare("SELECT p.listing_id, p.languages, p.play_hours, p.contacts FROM lft_listing_prefs p JOIN lft_listings l ON l.id = p.listing_id WHERE l.author_user_id = ?1 LIMIT 200").bind(userId).all<ListingPrefsExportRow>(),
+    db.prepare("SELECT c.application_id, a.listing_id, c.contacts FROM lft_application_contacts c JOIN lft_applications a ON a.id = c.application_id WHERE a.applicant_user_id = ?1 LIMIT 500").bind(userId).all<AppContactsExportRow>(),
+    db.prepare("SELECT label, created_at FROM lft_blocks WHERE blocker_user_id = ?1 ORDER BY created_at LIMIT 500").bind(userId).all<{ label: string; created_at: number }>(),
+  ]);
+  return { prefs: prefs.results, appContacts: appContacts.results, blocks: blocks.results };
+}

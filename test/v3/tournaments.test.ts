@@ -9,11 +9,12 @@ describe("organiser: create, read, edit", () => {
   it("creates a draft wrapper around an event I own", async () => {
     const o = await user("Org");
     const ev = await newEvent(o.token);
-    const r = await api(`/v3/events/${ev.id}/tournament`, { token: o.token, body: tBody({ slug: "gokte-cup-a1" }) });
+    const body = tBody({ slug: "gokte-cup-a1" });
+    const r = await api(`/v3/events/${ev.id}/tournament`, { token: o.token, body });
     expect(r.status, r.text).toBe(201);
     expect(r.json).toMatchObject({ eventId: ev.id, slug: "gokte-cup-a1", status: "draft", game: "bgmi", seoReady: false, publishedAt: null });
     expect(r.json.seoFailures).toContain("published");
-    expect(r.json.startsAt).toBe("2026-12-20T04:30:00.000Z");
+    expect(r.json.startsAt).toBe(new Date(body.startsAt as string).toISOString());
     const g = await api(`/v3/events/${ev.id}/tournament`, { token: o.token });
     expect(g.status).toBe(200);
     expect(g.json.id).toBe(r.json.id);

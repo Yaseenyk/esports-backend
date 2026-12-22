@@ -1,6 +1,6 @@
 /** One row in every table of migration 0056 for `me` (and the other captain), shared by the deletion and export tests. Needs v3.profiles, v3.scrims, v3.directory on. */
 import { expect } from "vitest";
-import { api, ownTeamPage, user, type U } from "./helpers";
+import { api, db, ownTeamPage, user, type U } from "./helpers";
 
 const inHours = (h: number) => new Date(Date.now() + h * 3600_000).toISOString();
 
@@ -52,5 +52,19 @@ export async function seedPhases(o: { w: { slug: string; eventId: string; owner:
   ok(await api(`/v3/scrims/${theirs.json.id}/block`, { token: me.token, body: {} }));
   // the directory opt-in on the tournament (organiser setting, no personal data)
   ok(await api(`/v3/events/${w.eventId}/tournament/directory`, { method: "PUT", token: w.owner.token, body: { signupPublic: true } }));
+  // builder B (migration 0090): an alert subscription with a rule and an emailed item, my listing's preferences, the contacts I shared on my
+  // request, a block I made, and a report on a request to my listing. Inserted directly; the routes have their own tests.
+  const t0 = Math.floor(Date.now() / 1000);
+  const hex = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  await db.prepare("INSERT INTO alert_subscriptions (user_id, status, confirmed_at, unsub_hash, created_at, updated_at) VALUES (?1, 'active', ?2, ?3, ?2, ?2)").bind(me.id, t0, hex()).run();
+  await db.prepare("INSERT INTO alert_rules (id, user_id, game, place, kind, created_at) VALUES (?1, ?2, 'bgmi', ?3, 'tournament', ?4)").bind(`ar${t0}${mark}`, me.id, `${mark}`.toLowerCase().slice(0, 40), t0).run();
+  await db.prepare("INSERT INTO alert_sent_items (user_id, item_key, sent_at) VALUES (?1, ?2, ?3)").bind(me.id, `t:${mark}`, t0).run();
+  const myListing = await db.prepare("SELECT id FROM lft_listings WHERE author_user_id = ?1 ORDER BY created_at LIMIT 1").bind(me.id).first<{ id: string }>();
+  const myRequest = await db.prepare("SELECT id FROM lft_applications WHERE applicant_user_id = ?1 LIMIT 1").bind(me.id).first<{ id: string }>();
+  const toMine = await db.prepare("SELECT a.id FROM lft_applications a JOIN lft_listings l ON l.id = a.listing_id WHERE l.author_user_id = ?1 LIMIT 1").bind(me.id).first<{ id: string }>();
+  await db.prepare("INSERT INTO lft_listing_prefs (listing_id, languages, play_hours, contacts) VALUES (?1, '[\"hi\"]', '[\"night\"]', ?2)").bind(myListing!.id, JSON.stringify({ discord: `${mark}d` })).run();
+  await db.prepare("INSERT INTO lft_application_contacts (application_id, contacts) VALUES (?1, ?2)").bind(myRequest!.id, JSON.stringify({ discord: `${mark}c` })).run();
+  await db.prepare("INSERT INTO lft_blocks (id, blocker_user_id, blocked_user_id, label, created_at) VALUES (?1, ?2, ?3, ?4, ?5)").bind(`lb${t0}${mark}`, me.id, other.id, `${mark} blocked`, t0).run();
+  await db.prepare("INSERT INTO lft_application_reports (id, application_id, reporter, reason_code, note, created_at) VALUES (?1, ?2, ?3, 'spam', ?4, ?5)").bind(`lr${t0}${mark}`, toMine!.id, `rep${mark}`, `${mark} report`, t0).run();
   return { myTeam, theirTeam, mySlot: mine.json.id as string, theirSlot: theirs.json.id as string, itemKey };
 }

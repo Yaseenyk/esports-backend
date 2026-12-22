@@ -81,7 +81,13 @@ describe("POST /me/export, v3 section", () => {
     const j = r.json;
     expect(j.exportVersion).toBe(2);
     expect(j.v3Truncated).toBeUndefined();
-    expect(Object.keys(j.v3).sort()).toEqual(["disputes", "feedback", "journal", "lft", "profiles", "ratings", "resume", "scrims"]);
+    expect(Object.keys(j.v3).sort()).toEqual(["alerts", "disputes", "feedback", "journal", "lft", "profiles", "ratings", "resume", "scrims"]);
+    // builder B (0090, added 22 Dec 2026): alerts and team-finder matching, without any hash
+    expect(j.v3.alerts).toMatchObject({ subscription: { status: "active" }, rules: [{ game: "bgmi", kind: "tournament" }], itemsEmailedCount: 1 });
+    expect(Object.keys(j.v3.alerts.subscription).sort()).toEqual(["confirmedAt", "createdAt", "lastDigestDay", "status"]);
+    expect(j.v3.lft.matching.listingPreferences[0]).toMatchObject({ languages: ["hi"], playHours: ["night"], contactsGiven: { discord: `${s.mark}d` } });
+    expect(j.v3.lft.matching.contactsOnYourRequests[0].contactsGiven).toEqual({ discord: `${s.mark}c` });
+    expect(j.v3.lft.matching.blocksMade).toEqual([{ label: `${s.mark} blocked`, createdAt: expect.any(String) }]);
     // builder C (0091): the private journal is exported in full, labelled self-logged; badge choices are listed
     expect(j.v3.journal).toMatchObject({ selfLogged: true, entryCount: 1, entries: [{ playedOn: "2026-11-20", game: "bgmi", kills: 7, placement: 2, notes: `${s.mark} journal note` }] });
     expect(j.v3.profiles.badgeSettings).toEqual([{ badge: "first_win", hidden: true, recordedAt: null, updatedAt: expect.any(String) }]);
@@ -110,7 +116,7 @@ describe("POST /me/export, v3 section", () => {
     expect(j.v3.resume.adultConfirmedAt).toEqual(expect.any(String));
     expect(j.v3.resume.resumeConsentAt).toEqual(expect.any(String));
     // lft: my listing with a COUNT of applications received, my sent application, never the received one
-    expect(Object.keys(j.v3.lft).sort()).toEqual(["applicationsReceivedTotal", "listingCount", "listings", "sentApplicationCount", "sentApplications"]);
+    expect(Object.keys(j.v3.lft).sort()).toEqual(["applicationsReceivedTotal", "listingCount", "listings", "matching", "sentApplicationCount", "sentApplications"]);
     expect(Object.keys(j.v3.lft.listings[0]).sort()).toEqual(["applicationsReceived", "city", "createdAt", "expiresAt", "game", "id", "kind", "message", "onlineOk", "roles", "state", "status"]);
     expect(j.v3.lft.listings.map((l: { id: string }) => l.id)).toEqual([s.mine]);
     expect(j.v3.lft.listings[0].applicationsReceived).toBe(1);
@@ -146,6 +152,9 @@ describe("POST /me/export, v3 section", () => {
       scrim_requests: (v) => v.scrims.sentRequests.length, scrim_blocks: (v) => v.scrims.blocksMade.length,
       v3_journal_entries: (v) => v.journal.entries.length, v3_badge_state: (v) => v.profiles.badgeSettings.length,
       scrim_waitlist: (v) => v.scrims.waitlist.length, scrim_notifications: (v) => v.scrims.notices.length, scrim_schedules: (v) => v.scrims.schedules.length,
+      alert_subscriptions: (v) => v.alerts.subscription, alert_rules: (v) => v.alerts.rules.length, alert_sent_items: (v) => v.alerts.itemsEmailedCount,
+      lft_listing_prefs: (v) => v.lft.matching.listingPreferences.length, lft_application_contacts: (v) => v.lft.matching.contactsOnYourRequests.length,
+      lft_blocks: (v) => v.lft.matching.blocksMade.length,
     };
     for (const [t, c] of Object.entries(V3_PERSONAL_TABLES)) {
       if (c.export === "none") expect(c.why, `${t} needs a reason it is not exported`).toBeTruthy();
@@ -193,7 +202,8 @@ describe("POST /me/export, v3 section", () => {
     expect(r.status).toBe(200);
     expect(r.json.v3).toEqual({
       resume: { adultConfirmedAt: null, resumeConsentAt: null, discordLinked: false, profile: null, games: [] },
-      lft: { listingCount: 0, listings: [], applicationsReceivedTotal: 0, sentApplicationCount: 0, sentApplications: [] },
+      lft: { listingCount: 0, listings: [], applicationsReceivedTotal: 0, sentApplicationCount: 0, sentApplications: [], matching: { listingPreferences: [], contactsOnYourRequests: [], blocksMade: [] } },
+      alerts: { subscription: null, rules: [], itemsEmailedCount: 0 },
       disputes: { raisedCount: 0, raised: [], evidenceOnOtherDisputes: [], captainClaims: [] },
       feedback: { reportCount: 0, reports: [] },
       profiles: { teamPageSettings: [], hiddenOnPlayerPage: [], hiddenOnTeamPages: [], playerPageDetails: null, badgeSettings: [] },

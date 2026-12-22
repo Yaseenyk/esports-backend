@@ -49,12 +49,19 @@ export async function user(name = "Tester", adult = true): Promise<U> {
   return u;
 }
 
-export const tBody = (over: Record<string, unknown> = {}) => ({
-  title: `Gokte Cup ${uniq()}`, game: "bgmi", format: "battle_royale_points", venue: "offline", city: "Pune", state: "Maharashtra",
-  summary: "A one-day college BGMI tournament for sixteen squads from Pune, played on a single Saturday with a points table.",
-  description: "Sixteen squads play six matches in one day on a points table. ".repeat(4),
-  rules: "Standard rules.", maxTeams: 16, startsAt: "2026-12-20T04:30:00Z", endsAt: "2026-12-20T12:00:00Z", ...over,
-});
+// The default tournament starts four weeks from today and lasts 7.5 hours. It used to be a fixed date (20 Dec 2026); once that date passed,
+// a test that moved only the start into the future got "endsAt must not be before startsAt". A start given without an end gets the same 7.5 hours.
+const DAY_MS = 86_400_000;
+export const tBody = (over: Record<string, unknown> = {}) => {
+  const given = typeof over.startsAt === "string" ? Date.parse(over.startsAt) : NaN; // NaN for a deliberately bad value such as "tomorrow"
+  const start = Number.isFinite(given) ? given : Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 28, 4, 30);
+  return {
+    title: `Gokte Cup ${uniq()}`, game: "bgmi", format: "battle_royale_points", venue: "offline", city: "Pune", state: "Maharashtra",
+    summary: "A one-day college BGMI tournament for sixteen squads from Pune, played on a single Saturday with a points table.",
+    description: "Sixteen squads play six matches in one day on a points table. ".repeat(4),
+    rules: "Standard rules.", maxTeams: 16, startsAt: new Date(start).toISOString().replace(".000Z", "Z"), endsAt: new Date(start + 0.3125 * DAY_MS).toISOString().replace(".000Z", "Z"), ...over,
+  };
+};
 
 /** An event with a tournament wrapper; returns the organiser, the event id and the slug. */
 export async function tournament(over: Record<string, unknown> = {}, status?: string) {
