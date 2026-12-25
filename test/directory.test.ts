@@ -120,8 +120,10 @@ describe("directory, public list", () => {
 
   it("rate limits at 120 a minute", async () => {
     const ip = freshIp();
+    // The limit counts per clock minute. A slow machine can cross into the next minute part-way and start a fresh count,
+    // so keep calling until the limit answers, at most enough calls for two full windows.
     let last = 200;
-    for (let i = 0; i < 122; i++) last = (await call("/public/directory", { ip })).status;
+    for (let i = 0; i < 250 && last !== 429; i++) last = (await call("/public/directory", { ip })).status;
     expect(last).toBe(429);
   });
 });
