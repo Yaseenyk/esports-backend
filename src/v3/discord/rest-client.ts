@@ -51,7 +51,7 @@ export class DiscordRest {
   async call<T = Json>(method: string, path: string, body?: unknown, reason?: string): Promise<T | null> {
     if (this.calls >= this.max) throw new DiscordError("budget", "call budget for this run is used up");
     this.calls++;
-    const headers: Record<string, string> = { authorization: `Bot ${this.token}`, "user-agent": "EsportsHubBot (https://esports.streamerosai.com, 1)" };
+    const headers: Record<string, string> = { authorization: `Bot ${this.token}`, "user-agent": "EsportsHubBot (https://esport.streamerosai.com, 1)" };
     if (body !== undefined) headers["content-type"] = "application/json";
     if (reason) headers["x-audit-log-reason"] = encodeURIComponent(reason.slice(0, 100));
     let res: Response;

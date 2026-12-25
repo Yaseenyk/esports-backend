@@ -129,7 +129,7 @@ describe("POST /public/t", () => {
     const res = await app.fetch(new Request("https://api.test/public/t", { method: "POST", headers: { "cf-connecting-ip": freshIp() }, body: GOOD }), env, ctx);
     expect(res.status).toBe(204);
     expect(s.points).toEqual([]);
-    expect((await s.post(GOOD, { origin: "https://esports.streamerosai.com" })).status).toBe(204);
+    expect((await s.post(GOOD, { origin: "https://esport.streamerosai.com" })).status).toBe(204);
     expect(s.points).toHaveLength(1);
   });
 

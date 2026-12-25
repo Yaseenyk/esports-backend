@@ -19,7 +19,7 @@ describe("calendar rules (pure)", () => {
     expect(cleanRegistrationUrl("https://bit.ly/abc")).toEqual({ ok: false, code: "url_blocked_host" });
     expect(cleanRegistrationUrl("https://user:pw@example.org/")).toEqual({ ok: false, code: "url_invalid" });
     expect(cleanRegistrationUrl("https://127.0.0.1/")).toEqual({ ok: false, code: "url_invalid" });
-    expect(cleanRegistrationUrl("https://esports.streamerosai.com/join/?t=SECRET#x")).toEqual({ ok: true, url: "https://esports.streamerosai.com/join/", stripped: true });
+    expect(cleanRegistrationUrl("https://esport.streamerosai.com/join/?t=SECRET#x")).toEqual({ ok: true, url: "https://esport.streamerosai.com/join/", stripped: true });
     expect(cleanRegistrationUrl("https://Docs.Google.com/forms/d/e/abc/viewform")).toEqual({ ok: true, url: "https://docs.google.com/forms/d/e/abc/viewform", stripped: false });
   });
   it("dates are real calendar days", () => {

@@ -12,7 +12,7 @@ export interface Mailer {
 }
 
 const DEFAULT_FROM = "Esports Hub <noreply@mail.streamerosai.com>";
-export const DEFAULT_APP_URL = "https://esports.streamerosai.com";
+export const DEFAULT_APP_URL = "https://esport.streamerosai.com";
 
 /** Sends through Resend. Never logs the key, the recipient or the body. */
 export function resendMailer(env: Pick<Env, "RESEND_API_KEY" | "MAIL_FROM">): Mailer {

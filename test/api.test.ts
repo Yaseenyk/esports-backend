@@ -110,10 +110,10 @@ describe("public API v1", () => {
     }
 
     // CORS closed: no allow-origin header even for an allowed origin, and the pre-flight is refused
-    const cors = await call("/api/v1/events", { headers: { authorization: `Bearer ${k.key}`, origin: "https://esports.streamerosai.com" } });
+    const cors = await call("/api/v1/events", { headers: { authorization: `Bearer ${k.key}`, origin: "https://esport.streamerosai.com" } });
     expect(cors.status).toBe(200);
     expect(cors.headers.get("access-control-allow-origin")).toBeNull();
-    const pre = await call("/api/v1/events", { method: "OPTIONS", headers: { origin: "https://esports.streamerosai.com", "access-control-request-method": "GET" } });
+    const pre = await call("/api/v1/events", { method: "OPTIONS", headers: { origin: "https://esport.streamerosai.com", "access-control-request-method": "GET" } });
     expect(pre.status).toBe(403);
 
     // ETag and a short private cache; If-None-Match gives 304

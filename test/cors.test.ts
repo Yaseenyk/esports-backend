@@ -6,7 +6,7 @@ const req = (path: string, init: RequestInit) => worker.fetch(new Request(`https
 
 describe("CORS", () => {
   it("answers preflight for allowed origins only", async () => {
-    for (const origin of ["https://esports.streamerosai.com", "http://localhost:3000", "http://localhost:4173"]) {
+    for (const origin of ["https://esport.streamerosai.com", "http://localhost:3000", "http://localhost:4173"]) {
       const r = await req("/events", { method: "OPTIONS", headers: { origin, "access-control-request-method": "POST" } });
       expect(r.status).toBe(204);
       expect(r.headers.get("access-control-allow-origin")).toBe(origin);
@@ -14,7 +14,7 @@ describe("CORS", () => {
       expect(r.headers.get("access-control-allow-headers")).toContain("Authorization");
       expect(r.headers.get("access-control-allow-methods")).toContain("DELETE");
     }
-    for (const origin of ["https://evil.example", "http://localhost:3001", "https://esports.streamerosai.com.evil.example", "null"]) {
+    for (const origin of ["https://evil.example", "http://localhost:3001", "https://esport.streamerosai.com.evil.example", "null"]) {
       const r = await req("/events", { method: "OPTIONS", headers: { origin, "access-control-request-method": "POST" } });
       expect(r.status).toBe(403);
       expect(r.headers.get("access-control-allow-origin")).toBeNull();

@@ -17,7 +17,7 @@ import { CLIENT_METRICS, validMetric, writeClientMetric, type MetricName } from 
 export const track = new Hono<AppBindings>();
 
 export const BEACON_MAX_BYTES = 200;
-const DEFAULT_ORIGINS = "https://esports.streamerosai.com,http://localhost:3000,http://localhost:4173";
+const DEFAULT_ORIGINS = "https://esport.streamerosai.com,https://esports.streamerosai.com,http://localhost:3000,http://localhost:4173";
 
 /** Parses a beacon body into a registered (name, d1) or null. Pure. */
 export function parseBeacon(text: string): { name: MetricName; d1: string } | null {

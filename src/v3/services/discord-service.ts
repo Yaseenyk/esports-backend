@@ -329,5 +329,5 @@ export const discordConfigFromEnv = (env: { DISCORD_BOT_TOKEN?: string; DISCORD_
   token: env.DISCORD_BOT_TOKEN || undefined,
   publicKey: env.DISCORD_PUBLIC_KEY || undefined,
   appId: env.DISCORD_APP_ID || undefined,
-  appUrl: env.APP_URL || "https://esports.streamerosai.com",
+  appUrl: env.APP_URL || "https://esport.streamerosai.com",
 });

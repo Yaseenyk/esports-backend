@@ -118,12 +118,12 @@ describe("sending", () => {
     expect(sent.map((m) => m.to).sort()).toEqual(["kings@example.com", s.u.email].sort());
     for (const m of sent) {
       expect(m.subject).toBe("Hello team");
-      expect(m.text).toContain("Unsubscribe from this event: https://esports.streamerosai.com/unsubscribe/?t=");
+      expect(m.text).toContain("Unsubscribe from this event: https://esport.streamerosai.com/unsubscribe/?t=");
       expect(m.html).toContain("Bring &lt;b&gt;ID&lt;/b&gt; &amp; water.");
       expect(m.html).not.toContain("<b>");
       expect(m.html).not.toMatch(/<img/i);
-      expect(m.headers?.["List-Unsubscribe"]).toMatch(/^<https:\/\/esports\.streamerosai\.com\/unsubscribe\/\?t=/);
-      expect([...m.html.matchAll(/href="([^"]+)"/g)].every((x) => x[1]!.startsWith("https://esports.streamerosai.com/unsubscribe/"))).toBe(true);
+      expect(m.headers?.["List-Unsubscribe"]).toMatch(/^<https:\/\/esport\.streamerosai\.com\/unsubscribe\/\?t=/);
+      expect([...m.html.matchAll(/href="([^"]+)"/g)].every((x) => x[1]!.startsWith("https://esport.streamerosai.com/unsubscribe/"))).toBe(true);
     }
     await processDueJobs(env, { eventId: s.ev.id });
     await Promise.all([processDueJobs(env, { eventId: s.ev.id }), processDueJobs(env, { eventId: s.ev.id })]);
@@ -324,11 +324,11 @@ describe("test email and permissions", () => {
 
 describe("mail building", () => {
   it("escapes html, strips newlines from the subject and adds only our link", () => {
-    const m = buildReminderMail("Hi\r\nBcc: x@y.z", "<script>alert(1)</script>\n\nSecond", "Cup & Co", "https://esports.streamerosai.com/unsubscribe/?t=abc");
+    const m = buildReminderMail("Hi\r\nBcc: x@y.z", "<script>alert(1)</script>\n\nSecond", "Cup & Co", "https://esport.streamerosai.com/unsubscribe/?t=abc");
     expect(m.subject).not.toMatch(/[\r\n]/);
     expect(m.html).not.toContain("<script>");
     expect(m.html).toContain("Cup &amp; Co");
     expect(m.html.match(/<a /g)).toHaveLength(1);
-    expect(m.text).toContain("Unsubscribe from this event: https://esports.streamerosai.com/unsubscribe/?t=abc");
+    expect(m.text).toContain("Unsubscribe from this event: https://esport.streamerosai.com/unsubscribe/?t=abc");
   });
 });

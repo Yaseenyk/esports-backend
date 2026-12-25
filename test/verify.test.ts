@@ -38,7 +38,7 @@ describe("email verification (S6)", () => {
     const { u, t } = await begin();
     expect(sent).toHaveLength(1);
     expect(sent[0]!.to).toBe(u.email);
-    expect(sent[0]!.text).toContain("https://esports.streamerosai.com/verify-email/?t=");
+    expect(sent[0]!.text).toContain("https://esport.streamerosai.com/verify-email/?t=");
     expect(sent[0]!.text.toLowerCase()).toContain("spam");
     const rows = await env.DB.prepare("SELECT token_hash, expires_at FROM email_tokens WHERE user_id = ?").bind(u.id).all<{ token_hash: string; expires_at: string }>();
     expect(rows.results).toHaveLength(1);

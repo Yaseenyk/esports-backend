@@ -142,7 +142,7 @@ describe("POST /v3/discord/interactions", () => {
 
     const before = (await db.prepare("SELECT COUNT(*) AS n FROM disputes").first<{ n: number }>())!.n;
     const d = await interact(cmd("dispute", mine));
-    expect(d.json.data.content).toContain("https://esports.streamerosai.com/app/disputes/");
+    expect(d.json.data.content).toContain("https://esport.streamerosai.com/app/disputes/");
     expect((await db.prepare("SELECT COUNT(*) AS n FROM disputes").first<{ n: number }>())!.n).toBe(before);
   });
 });

@@ -27,7 +27,7 @@ describe("directory, owner side", () => {
     expect(r.status).toBe(200);
     const pub = await list("?game=BGMI");
     const mine = pub.json.entries.find((e: any) => e.id === o.ev.id);
-    expect(mine.regLink).toBe(`https://esports.streamerosai.com/register/?t=${form.json.token}`);
+    expect(mine.regLink).toBe(`https://esport.streamerosai.com/register/?t=${form.json.token}`);
   });
 
   it("GET gives defaults from the event; roles and strangers behave", async () => {
@@ -97,7 +97,7 @@ describe("directory, public list", () => {
     const stamp = new Date().toISOString();
     const stmts = [];
     for (let i = 0; i < 24; i++) {
-      stmts.push(env.DB.prepare("INSERT INTO directory_entries (event_id, listed, title, game, city, mode, starts_on, blurb, reg_link, updated_at) VALUES (?, 1, ?, 'PageGame', 'Pagetown', 'online', ?, '', 'https://esports.streamerosai.com/register/?t=x', ?)").bind(o.ev.id + "-" + i, `T${i}`, day(20), stamp));
+      stmts.push(env.DB.prepare("INSERT INTO directory_entries (event_id, listed, title, game, city, mode, starts_on, blurb, reg_link, updated_at) VALUES (?, 1, ?, 'PageGame', 'Pagetown', 'online', ?, '', 'https://esport.streamerosai.com/register/?t=x', ?)").bind(o.ev.id + "-" + i, `T${i}`, day(20), stamp));
     }
     const evs = [];
     for (let i = 0; i < 24; i++) evs.push(env.DB.prepare("INSERT INTO events (id, owner_id, slug, name, signing_secret, created_at, updated_at) VALUES (?, ?, ?, 'Bulk', 's', ?, ?)").bind(o.ev.id + "-" + i, o.id, `bulk-${o.ev.id}-${i}`, stamp, stamp));

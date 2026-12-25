@@ -49,7 +49,7 @@ export async function rosterPass(t: { eventId: string; owner: U }, o: { checkedI
   const r = await api(`/events/${t.eventId}/people/${pid}/share`, { token: t.owner.token, body: {} });
   if (r.status !== 201 && r.status !== 200) throw new Error(`share ${r.status} ${r.text}`);
   if (o.checkedIn !== false) await db.prepare("INSERT INTO checkins (event_id, person_id, at) VALUES (?1, ?2, ?3)").bind(t.eventId, pid, new Date().toISOString()).run();
-  return { personId: pid, token: r.json.token as string, link: `https://esports.streamerosai.com/pass/?t=${r.json.token as string}` };
+  return { personId: pid, token: r.json.token as string, link: `https://esport.streamerosai.com/pass/?t=${r.json.token as string}` };
 }
 
 /** An approved team with a finished match (it "played"), and its captain link. */

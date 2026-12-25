@@ -41,7 +41,7 @@ describe("trust score maths and rules (pure)", () => {
   it("refuses names that read as anonymous, reads pass links, keys organisers", () => {
     for (const n of ["Anonymous", "anon", "Guest", "user123", "Admin", "Esports Hub"]) expect(displayNameProblem(n), n).toBe("name_anonymous");
     expect(displayNameProblem("Riya K")).toBeNull();
-    expect(tokenFromLink("https://esports.streamerosai.com/pass/?t=abcDEF123_-xyz")).toBe("abcDEF123_-xyz");
+    expect(tokenFromLink("https://esport.streamerosai.com/pass/?t=abcDEF123_-xyz")).toBe("abcDEF123_-xyz");
     expect(tokenFromLink("abcDEF123_-xyz")).toBe("abcDEF123_-xyz");
     expect(tokenFromLink("https://x.test/?t=<script>")).toBeNull();
     expect(organiserKeyOf({ orgId: "o1", eventId: "e1" })).toBe("org:o1");
@@ -89,7 +89,7 @@ describe("who may rate (v3.trust on)", () => {
     await addRegistration(t.eventId, "Idle Squad");
     const idle = await captainToken(t.eventId, "Idle Squad");
     const cap = await user("Captain");
-    expect((await rate(t.slug, cap.token, rateBody({ kind: "captain", link: `https://esports.streamerosai.com/report/?t=${idle}` }))).json.code).toBe("team_not_played");
+    expect((await rate(t.slug, cap.token, rateBody({ kind: "captain", link: `https://esport.streamerosai.com/report/?t=${idle}` }))).json.code).toBe("team_not_played");
     expect((await rate(t.slug, cap.token, rateBody({ kind: "captain" }))).json.code).toBe("proof_not_found");
     const ok = await rate(t.slug, cap.token, rateBody({ kind: "captain", link: played.token }));
     expect(ok.status, ok.text).toBe(201);

@@ -28,7 +28,7 @@ import { runB2cCron } from "./v3/services/b2c-cron";
 
 const app = new Hono<AppBindings>();
 
-const DEFAULT_ORIGINS = "https://esports.streamerosai.com,http://localhost:3000,http://localhost:4173";
+const DEFAULT_ORIGINS = "https://esport.streamerosai.com,https://esports.streamerosai.com,http://localhost:3000,http://localhost:4173";
 
 app.use("*", async (c, next) => {
   const allowed = (c.env.ALLOWED_ORIGINS ?? DEFAULT_ORIGINS)

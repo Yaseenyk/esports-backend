@@ -32,7 +32,7 @@ describe("password reset", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]!.to).toBe(u.email);
     expect(sent[0]!.subject).toBe("Reset your Esports Hub password");
-    expect(sent[0]!.text).toContain("https://esports.streamerosai.com/reset-password/?t=");
+    expect(sent[0]!.text).toContain("https://esport.streamerosai.com/reset-password/?t=");
     expect(sent[0]!.text).toContain("30 minutes");
     expect(sent[0]!.html).toContain("ignore this email, your password is unchanged");
     const token = tokenFrom(sent[0]!);
