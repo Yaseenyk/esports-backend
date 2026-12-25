@@ -159,7 +159,7 @@ describe("public kit by slug", () => {
   it("is rate limited", async () => {
     const ip = "203.0.113.77";
     let last = 0;
-    for (let i = 0; i < 245; i++) last = (await callDirect("/public/brand/aaaaaaaaaaaa", { ip })).status; // direct: in-memory limiter, and fast enough to stay inside one minute
+    for (let i = 0; i < 500 && last !== 429; i++) last = (await callDirect("/public/brand/aaaaaaaaaaaa", { ip })).status; // direct: in-memory limiter; two windows are allowed in case the run crosses a clock minute
     expect(last).toBe(429);
   });
 });

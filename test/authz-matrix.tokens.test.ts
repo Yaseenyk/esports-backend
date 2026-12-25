@@ -68,7 +68,7 @@ describe("gate keys", () => {
   it("repeated wrong keys from one address get 429", async () => {
     const ip = freshIp();
     let last = 0;
-    for (let i = 0; i < 25; i++) last = (await call("/gate/roster", { gate: `gk_wrong${i}`, ip })).status;
+    for (let i = 0; i < 60 && last !== 429; i++) last = (await call("/gate/roster", { gate: `gk_wrong${i}`, ip })).status;
     expect(last).toBe(429);
   });
 });

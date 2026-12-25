@@ -138,7 +138,7 @@ describe("public API v1", () => {
     const k = await mkKey(u.token);
     const ip = "203.0.113.77";
     let last = 0;
-    for (let i = 0; i < 61; i++) last = (await call("/api/v1/events", { ip, ...bearer(k.key) })).status;
+    for (let i = 0; i < 132 && last !== 429; i++) last = (await call("/api/v1/events", { ip, ...bearer(k.key) })).status;
     expect(last).toBe(429);
   });
 

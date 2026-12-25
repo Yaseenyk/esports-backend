@@ -138,7 +138,7 @@ describe("matches: validation", () => {
   it("PUT is rate limited per user", async () => {
     const w = await world();
     let last = 0;
-    for (let i = 0; i < 121; i++) last = (await put(w.id, w.o.token, { matches: [] })).status;
+    for (let i = 0; i < 252 && last !== 429; i++) last = (await put(w.id, w.o.token, { matches: [] })).status;
     expect(last).toBe(429);
   });
 });

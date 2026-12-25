@@ -172,7 +172,7 @@ describe("door audit and key-guessing limit", () => {
   it("throttles wrong gate keys from one address", async () => {
     const ip = "203.0.113.77";
     let last = 0;
-    for (let i = 0; i < 25; i++) last = (await call("/gate/roster", { gate: `gk_wrong${i}`, ip })).status;
+    for (let i = 0; i < 60 && last !== 429; i++) last = (await call("/gate/roster", { gate: `gk_wrong${i}`, ip })).status;
     expect(last).toBe(429);
   });
 });

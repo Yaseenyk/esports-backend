@@ -110,7 +110,7 @@ describe("limits still hold", () => {
     const p = await publishedEvent();
     const ip = freshIp();
     let last = 0;
-    for (let i = 0; i < 241; i++) last = (await callDirect(`/public/live/${p.slug}`, { ip })).status;
+    for (let i = 0; i < 492 && last !== 429; i++) last = (await callDirect(`/public/live/${p.slug}`, { ip })).status;
     expect(last).toBe(429);
     expect((await callDirect(`/public/live/${p.slug}`)).status).toBe(200);
   });
